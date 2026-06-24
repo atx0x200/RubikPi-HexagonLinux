@@ -1,0 +1,131 @@
+# -----------------------------------------------------------------------------
+# Makefile Configuration for Hexagon LLVM Toolchain
+#
+# This Makefile sets up the environment for building with the Hexagon LLVM tools.
+# - TOOLS: Points to the installed toolchain directory.
+# - PATH: Updated to include Hexagon LLVM binaries for build commands.
+# - CLANG_VERSION: Full version string of the LLVM toolchain.
+# - CLANG_VERSION_MAJOR: Extracted major version number for conditional logic.
+#
+# LIBGCC: Path to the appropriate libclang runtime archive based on version.
+# -----------------------------------------------------------------------------
+
+#
+# NOTE Tools where downloaded from here:
+# https://softwarecenter.qualcomm.com/api/download/software/tools/Hexagon_open_access/Linux/ARM64/Debian/19.0.02/Hexagon_open_access.Core.19.0.02.Linux-ARM64.tar.gz
+#
+
+
+ARCH=v68
+TOOLS=/home/sidm0/workspace/PI/TOOLS/hexagon/Tools
+CLANG_VERSION := $(shell $(TOOLS)/bin/hexagon-llvm-config --version)
+CLANG_VERSION_MAJOR := $(shell $(TOOLS)/bin/hexagon-llvm-config --version | cut -d'.' -f1)
+
+OBJ_DIR=obj-qc
+LIBGCC := $(TOOLS)/target/hexagon/lib/$(ARCH)/libgcc.a
+LDFLAGS="--allow-multiple-definition"
+OBJCOPY=hexagon-llvm-objcopy
+OBJDUMP=hexagon-linux-objdump
+
+export PATH := ${TOOLS}/bin:$(PATH)
+
+all:
+	@echo "Step 0: Look at the Makefile, its not that bad"
+	@echo "Step 1: \"make config\" to configure the kernel"
+	@echo "Step 2: \"make linux\" to build the kernel"
+
+config:
+	make -C hexagon O=../$(OBJ_DIR) \
+             ARCH=hexagon \
+             LIBGCC=${LIBGCC} \
+             CC=hexagon-clang \
+             LD=hexagon-linux-link \
+             AR=ar \
+             NM=hexagon-linux-nm \
+             OBJCOPY=${OBJCOPY} \
+             KBUILD_VERBOSE=1 \
+             KCFLAGS="--target=hexagon-linux" \
+             rubikpi_defconfig
+
+menuconfig:
+	make -C $(OBJ_DIR) -j 16 \
+             ARCH=hexagon \
+             CC=hexagon-linux-clang \
+             LD=hexagon-linux-link \
+             OBJDUMP=${OBJDUMP} \
+             OBJCOPY=${OBJCOPY} \
+             LIBGCC=${LIBGCC} \
+             KBUILD_CFLAGS_KERNEL="-mlong-calls -fno-builtin-bcmp -fno-builtin-stpcpy" \
+             KBUILD_VERBOSE=1 \
+             menuconfig
+
+bear:
+	cd hexagon && bear -- \
+	make -C ../$(OBJ_DIR) -j $(shell nproc) \
+             ARCH=hexagon \
+             CC='ccache hexagon-clang' \
+             LD=hexagon-linux-link \
+             LDFLAGS=${LDFLAGS} \
+             OBJDUMP=${OBJDUMP} \
+             OBJCOPY=${OBJCOPY} \
+             LIBGCC=${LIBGCC} \
+             KBUILD_CFLAGS_KERNEL="--target=hexagon-linux -static -mlong-calls -fno-builtin-bcmp -fno-builtin-stpcpy -Wno-int-conversion" \
+             KBUILD_VERBOSE=1 \
+             vmlinux
+
+linux:
+	make -C $(OBJ_DIR) -j $(shell nproc) \
+             ARCH=hexagon \
+             CC='ccache hexagon-clang' \
+             LD=hexagon-linux-link \
+             LDFLAGS=${LDFLAGS} \
+             OBJDUMP=${OBJDUMP} \
+             OBJCOPY=${OBJCOPY} \
+             LIBGCC=${LIBGCC} \
+             KBUILD_CFLAGS_KERNEL="--target=hexagon-linux -static -mlong-calls -fno-builtin-bcmp -fno-builtin-stpcpy -Wno-int-conversion" \
+             KBUILD_VERBOSE=1 \
+             vmlinux
+headers:
+	make -n -C $(OBJ_DIR) -j $(shell nproc) \
+             ARCH=hexagon \
+             CC='ccache hexagon-clang' \
+             LD=hexagon-linux-link \
+             LDFLAGS=${LDFLAGS} \
+             OBJDUMP=${OBJDUMP} \
+             OBJCOPY=${OBJCOPY} \
+             LIBGCC=${LIBGCC} \
+             KBUILD_CFLAGS_KERNEL="--target=hexagon-linux -static -mlong-calls -fno-builtin-bcmp -fno-builtin-stpcpy -Wno-int-conversion" \
+             KBUILD_VERBOSE=1 \
+	     INSTALL_HDR_PATH=../../MUSL/kernel \
+             headers_install
+
+
+dtb: sm7325dsp.dtb
+sm7325dsp.dtb: hexagon/arch/hexagon/boot/dts/sm7325.dts
+	dtc -I dts -O dtb $^ -o $@
+
+bin: linux
+	rm -f $(OBJ_DIR)/vmlinux.bin
+	${OBJCOPY} -O binary $(OBJ_DIR)/vmlinux $(OBJ_DIR)/vmlinux.bin
+
+saveconfig:
+	make -C $(OBJ_DIR) -j 16 \
+             ARCH=hexagon \
+             CC='ccache hexagon-linux-clang' LD=hexagon-linux-link \
+             OBJDUMP=${OBJDUMP} \
+             OBJCOPY=${OBJCOPY} \
+             LIBGCC=${LIBGCC} \
+             KBUILD_CFLAGS_KERNEL="-mlong-calls -fno-builtin-bcmp -fno-builtin-stpcpy" \
+             KBUILD_VERBOSE=1 \
+             savedefconfig
+
+push:
+	scp ${OBJ_DIR}/vmlinux.bin rpi:/home/ubuntu/hexagon/startup
+	scp sm7325dsp.dtb rpi:/home/ubuntu/hexagon/startup
+pushk:
+	scp ${OBJ_DIR}/vmlinux.bin rpi:/home/ubuntu/hexagon/startup
+pushd:
+	scp sm7325dsp.dtb rpi:/home/ubuntu/hexagon/startup
+
+clean:
+	rm -rf $(OBJ_DIR) sm7325dsp.dtb

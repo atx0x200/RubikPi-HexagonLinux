@@ -280,6 +280,12 @@ __head_s_vaddr_target:
 	R0.L = #LO(boot_info);
 	memw(R0) = R27;  //  save the boot info pointer
 
+#ifndef CONFIG_DTB_BUILTIN
+// boot_info points to the device tree
+	R0 = ##(__dtb_start);
+	memw(R0) = R27;  //  save the boot info pointer
+#endif
+
 	/*  Set PHYS_OFFSET; should be in R25 */
 #ifdef CONFIG_HEXAGON_PHYS_OFFSET
 	r0.l = #LO(__phys_offset);

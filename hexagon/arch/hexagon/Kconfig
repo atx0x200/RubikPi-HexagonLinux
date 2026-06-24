@@ -234,6 +234,14 @@ config HEXAGON_SM8150
 	---help---
 	  Support for SM8150
 
+config HEXAGON_SM7325
+	bool "SM7325"
+	select HEXAGON_PHYS_OFFSET
+	select HEXAGON_H2_PIC
+	select HAVE_DMA_ATTRS
+	---help---
+	  Support for SM7325
+
 config HEXAGON_COMET
 	bool "Comet Board"
 	select HEXAGON_OLDPLAT
@@ -299,7 +307,8 @@ config USE_OF
 	select OF_EARLY_FLATTREE
 
 config DTB_BUILTIN
-	def_bool y
+	default y
+	bool "Device tree is builtin"
 	help
 	  Temporary bringup option; assumes DTB is built into kernel somewhere.
 

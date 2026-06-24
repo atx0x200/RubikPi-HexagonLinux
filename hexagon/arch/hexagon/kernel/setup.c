@@ -53,12 +53,20 @@ struct machine_desc *mdesc;
  * setup_arch -  high level architectural setup routine
  * @cmdline_p: pointer to pointer to command-line arguments
  */
-
 void __init setup_arch(char **cmdline_p)
 {
 	char *p = &external_buffer;
 	unsigned int *magic;
-	void *dtb = &__dtb_start;
+#ifdef CONFIG_DTB_BUILTIN
+    void *dtb = &__dtb_start;
+#else
+/*
+ * This should be phys_addr_t but this code predates
+ * the notion that physical memory might be >4G
+ */
+	void *dtb = *(uintptr_t *)__dtb_start;
+#endif
+
 
 	/*
 	 * Set up event bindings to handle exceptions and interrupts.
@@ -91,9 +99,14 @@ void __init setup_arch(char **cmdline_p)
 #endif
 
 #ifndef CONFIG_HEXAGON_MSM8974_FLUID
+/*
+ * It unlikely at this point, someone stuffed a command line
+ * into external_buffer instead of using the dtb but if there
+ * is something there use that instead of the dtb.
+ */
 	if (p && (p[0] != '\0'))
 		strlcpy(boot_command_line, p, COMMAND_LINE_SIZE);
-	else
+	else if  (boot_command_line[0] == '\0')
 		strlcpy(boot_command_line, default_command_line,
 			COMMAND_LINE_SIZE);
 #endif

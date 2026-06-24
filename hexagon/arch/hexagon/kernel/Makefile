@@ -36,3 +36,4 @@ obj-y += hexagon_debug.o
 obj-$(CONFIG_HEXAGON_FASTBOOT) += hexagon_fastboot.o
 
 obj-$(CONFIG_HEXAGON_HVX) += hvx/
+obj-$(CONFIG_HEXAGON_HMX) += hmx/

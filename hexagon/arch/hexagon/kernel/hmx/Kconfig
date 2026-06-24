@@ -1,0 +1,8 @@
+
+
+config HEXAGON_HMX
+	tristate "Hexagon HMX Module"
+	---help---
+		Modular support for Hexagon HMX instructions
+
+

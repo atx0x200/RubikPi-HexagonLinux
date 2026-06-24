@@ -1,0 +1,70 @@
+/dts-v1/;
+
+/*  Bare minimum  */
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	chosen { };
+	aliases {
+	};
+	memory { device_type = "memory"; reg = <0 0>; };
+
+};
+
+/ {
+	chosen {
+		bootargs = "maxcpus=4 debug mem=240M lpj=89124080 initrd=/dev/ram0 rootfstype=ramfs";
+	};
+};
+
+
+/ {
+        model = "Qualcomm SM7235-DSP";
+        compatible = "qcom,RubikPI_DSP";
+
+	soc: soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		interrupt-parent = <&PIC0>;
+
+		PIC0: interrupt-controller@0 {
+			compatible = "qcom,h2-pic";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpt@AB000000 {
+			compatible="qcom,h2-timer";
+			reg = <0xab000000 0x1000>;
+			interrupts = <12 0>;   /*  interrupts CPU directly; rising edge triggered */
+		};
+
+
+		vtcm {
+			compatible = "qcom,hexagon_vtcm";
+			reg = <0x09800000 0x100000>;
+		};
+
+		snull_net {
+			compatible = "qcom,snull-eth";
+			interrupt-parent = <&PIC0>;
+			interrupts = <91 0>; /* XXX_SM: Matches the reset value found in:
+                                                        h2/linux/loadlinux.c, IPC_INT */
+			reg = <0xd7c00000 0x10000>,
+			      <0xd7c10000 0x10000>,
+			      <0x0A380000 0x10000>; /* TURING_QDSP6V66SS_PRIVATE */
+			qcom,snull-irq-offset = <0x8000>;/* TURING_QDSP6SS_IPC */
+			qcom,snull-irq-bitset = <0x20>;/* bit in this register to set */
+			qcom,snull-zero-mem = <0x0>;
+		};
+
+                hvx {
+                        compatible = "qcom,hexagon-hvx";
+                        qcom,hvx-max-ctxts = <2>;
+                        qcom,hvx-vlength = <7>;
+                };
+
+
+	};
+};

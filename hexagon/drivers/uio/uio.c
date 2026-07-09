@@ -339,7 +339,7 @@ static ssize_t del_device_store(struct class *class,
 		uio_unregister_device(idev->info);
 
 		if (uio_drv->driver == dev->parent->driver) {
-			uio_drv->del_device(dev->parent);
+			uio_drv->del_device((struct device_driver *)dev->parent);
 		}
 
 	}

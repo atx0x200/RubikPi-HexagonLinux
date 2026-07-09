@@ -147,7 +147,7 @@ static int hexagon_shbuf_probe(struct platform_device *pdev)
 	}
 	platform_set_drvdata(pdev, info);
 
-	sysfs_create_file(&info->mem[0].map->kobj, &cachectl_attribute);
+	sysfs_create_file(&info->mem[0].map->kobj, &cachectl_attribute.attr);
 
 	return 0;
 out_free:
@@ -183,10 +183,15 @@ static const struct platform_driver hexagon_shbuf_driver = {
 	.remove = hexagon_shbuf_remove,
 };
 
-static int del_device(struct device_driver *dev)
+static int del_one_device(struct device *dev, void *data)
 {
 	platform_device_unregister(to_platform_device(dev));
 	return 0;
+}
+
+static int del_device(struct device_driver *drv)
+{
+	return driver_for_each_device(drv, NULL, NULL, del_one_device);
 }
 
 static int new_device(struct device_driver *drv, const char *buf, size_t len)

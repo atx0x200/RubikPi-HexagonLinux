@@ -11,12 +11,13 @@
 # -----------------------------------------------------------------------------
 
 #
-# NOTE Tools where downloaded from here:
-# https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/19.1.5/clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl_aarch64-linux-gnu.tar.zst
+# NOTE: This Makefile assumes it resides in the "toolchain_for_hexagon" build
+#       structure.
+#       Update TOOLS to point the the toolchain in use if needed.
 #
 
 ARCH=v68
-TOOLS=/home/sidm0/workspace/TOOLS/clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl/aarch64-linux-gnu
+TOOLS:= $(abspath ../clang+llvm-main/aarch64-linux-gnu)
 CLANG_VERSION := $(shell $(TOOLS)/bin/llvm-config --version)
 CLANG_VERSION_MAJOR := $(shell $(TOOLS)/bin/llvm-config --version | cut -d'.' -f1)
 
@@ -41,6 +42,7 @@ all:
 config:
 	make -C hexagon O=../$(OBJ_DIR) \
              ARCH=hexagon \
+	     LLVM=1 \
              LIBGCC=${LIBGCC} \
              CC=${CC} \
              LD=${LD} \
@@ -54,6 +56,7 @@ config:
 menuconfig:
 	make -C $(OBJ_DIR) -j 16 \
              ARCH=hexagon \
+	     LLVM=1 \
              CC=${CC} \
              LD=${LD} \
              OBJDUMP=${OBJDUMP} \
@@ -67,6 +70,7 @@ bear:
 	cd hexagon && bear -- \
 	make -C ../$(OBJ_DIR) -j $(shell nproc) \
              ARCH=hexagon \
+	     LLVM=1 \
              CC='ccache hexagon-clang' \
              LD=${LD} \
              LDFLAGS=${LDFLAGS} \
@@ -82,6 +86,7 @@ bear:
 linux:
 	make -C $(OBJ_DIR) -j $(shell nproc) \
              ARCH=hexagon \
+	     LLVM=1 \
              CC='ccache ${CC}' \
              LD=${LD} \
              LDFLAGS=${LDFLAGS} \
@@ -94,6 +99,7 @@ linux:
 headers:
 	make -n -C $(OBJ_DIR) -j $(shell nproc) \
              ARCH=hexagon \
+	     LLVM=1 \
              CC='ccache hexagon-clang' \
              LD=${LD} \
              LDFLAGS=${LDFLAGS} \
@@ -117,6 +123,7 @@ bin: linux
 saveconfig:
 	make -C $(OBJ_DIR) -j 16 \
              ARCH=hexagon \
+	     LLVM=1 \
              CC='ccache ${CC}' LD=${LD} \
              OBJDUMP=${OBJDUMP} \
              OBJCOPY=${OBJCOPY} \

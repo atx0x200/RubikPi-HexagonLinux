@@ -89,6 +89,8 @@ linux:
 	     LLVM=1 \
              CC='ccache ${CC}' \
              LD=${LD} \
+             AR=${AR} \
+             NM=${NM} \
              LDFLAGS=${LDFLAGS} \
              OBJDUMP=${OBJDUMP} \
              OBJCOPY=${OBJCOPY} \

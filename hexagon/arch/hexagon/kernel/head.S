@@ -35,6 +35,7 @@
 #endif
 	__INIT
 ENTRY(stext)
+jump 1f
 	nop
 	nop
 	nop
@@ -42,6 +43,11 @@ ENTRY(stext)
 	nop
 	nop
 	nop
+	nop
+	nop
+	nop
+	nop
+1:
 	R27 = R0  /*  Bootloader hands us one value in R0  */
 #ifdef CONFIG_MINIVM
 	/* Virtual machine startup doesn't require lowest level setup */

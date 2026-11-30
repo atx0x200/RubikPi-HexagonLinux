@@ -31,6 +31,7 @@ LDFLAGS="-m hexagonelf --allow-multiple-definition"
 OBJCOPY=${TOOLS}/bin/hexagon-unknown-linux-musl-objcopy
 OBJDUMP=${TOOLS}/bin/hexagon-unknown-linux-musl-objdump
 NM=${TOOLS}/bin/hexagon-unknown-linux-musl-nm
+AR=${TOOLS}/bin/hexagon-unknown-linux-musl-ar
 LD=${TOOLS}/bin/hexagon-unknown-linux-musl-ld.lld
 
 
@@ -46,12 +47,12 @@ config:
              LIBGCC=${LIBGCC} \
              CC=${CC} \
              LD=${LD} \
-             AR=ar \
+             AR=${AR} \
              NM=${NM} \
              OBJCOPY=${OBJCOPY} \
              KBUILD_VERBOSE=1 \
              KBUILD_CFLAGS_KERNEL="-mv68" \
-             rubikpi_defconfig
+             iq8275_defconfig
 
 menuconfig:
 	make -C $(OBJ_DIR) -j 16 \
@@ -135,7 +136,7 @@ saveconfig:
              savedefconfig
 
 push:
-	scp ${OBJ_DIR}/vmlinux.bin rpi:/home/ubuntu/hexagon/startup
+	scp ${OBJ_DIR}/vmlinux.bin aus-rpi:/home/ubuntu/hexagon/startup
 	scp sm7325dsp.dtb rpi:/home/ubuntu/hexagon/startup
 pushk:
 	scp ${OBJ_DIR}/vmlinux.bin rpi:/home/ubuntu/hexagon/startup

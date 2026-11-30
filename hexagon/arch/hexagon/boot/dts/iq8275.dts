@@ -1,0 +1,90 @@
+/dts-v1/;
+
+/*  Bare minimum  */
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	chosen { };
+	aliases {
+	};
+	memory { device_type = "memory"; reg = <0 0>; };
+
+};
+
+/ {
+	chosen {
+		// QQVP: bootargs = "earlyprintk=serial,ttyAMA0 console=ttyAMA0 maxcpus=4 debug mem=208M lpj=89124080 keep_bootcon initrd=/dev/ram0 rootfstype=ramfs";
+		bootargs = "maxcpus=4 debug mem=208M lpj=89124080 initrd=/dev/ram0 rootfstype=ramfs";
+	};
+};
+
+
+/ {
+        model = "Qualcomm IQ8275-DSP";
+        compatible = "qcom,IQ8275";
+
+	soc: soc {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		interrupt-parent = <&PIC0>;
+
+		PIC0: interrupt-controller@0 {
+			compatible = "qcom,h2-pic";
+			interrupt-controller;
+			#interrupt-cells = <2>;
+		};
+
+		gpt@AB000000 {
+			compatible="qcom,h2-timer";
+			reg = <0xab000000 0x1000>;
+			interrupts = <12 0>;   /*  interrupts CPU directly; rising edge triggered */
+		};
+
+/* Subtract 32 to get the VIC bit, here 47 is 15
+ * if we log trace:l2vic_reg_write in the qemu monitor we expect to
+ * see: "l2vic_reg_write addr: 200 value: 00008000"
+ * each time we hit a key.
+*/
+                //uart0: uart@10000000 {
+                        //compatible = "arm,pl011", "arm,primecell";
+                        //interrupt-parent = <&PIC0>;
+                        //interrupts = <47 0>;
+                        //reg = <0x10000000 0x1000>;
+                //};
+
+
+//https://ipcatalog.qualcomm.com/swi/chip/379/version/11536/module/15829772
+		vtcm {
+			compatible = "qcom,hexagon_vtcm";
+			reg = <0x09800000 0x100000>;
+		};
+
+/* See:
+   https://ipcatalog.qualcomm.com/swi/chip/102/version/3816/module/2876327#TURING_QDSP6SS_IPC
+*/
+		snull_net {
+			compatible = "qcom,snull-eth";
+			interrupt-parent = <&PIC0>;
+			interrupts = <91 0>; /* XXX_SM: Matches the reset value found in:
+                                                        //h2/linux/loadlinux.c, IPC_INT */
+			reg = <0xd7c00000 0x10000>,
+			      <0xd7c10000 0x10000>,
+			      <0x26380000 0x10000>; /* TURING_QDSP6V66SS_PRIVATE */
+			qcom,snull-irq-offset = <0x8000>;/* TURING_QDSP6SS_IPC */
+			qcom,snull-irq-bitset = <0x20>;/* bit in this register to set */
+			qcom,snull-zero-mem = <0x0>;
+		};
+
+                hvx {
+                        compatible = "qcom,hexagon-hvx";
+                        qcom,hvx-max-ctxts = <2>;
+                        qcom,hvx-vlength = <7>;
+                };
+
+
+	};
+};
+
+
+

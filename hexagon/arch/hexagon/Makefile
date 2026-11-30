@@ -71,6 +71,7 @@ core-$(CONFIG_HEXAGON_MSM8998)		+= arch/hexagon/platform/msm8998/
 core-$(CONFIG_HEXAGON_SDM845)		+= arch/hexagon/platform/sdm845/
 core-$(CONFIG_HEXAGON_SM8150)		+= arch/hexagon/platform/sm8150/
 core-$(CONFIG_HEXAGON_SM7325)		+= arch/hexagon/platform/sm7325/
+core-$(CONFIG_HEXAGON_IQ8275)		+= arch/hexagon/platform/iq8275/
 
 vmlinux.bin: vmlinux
 	$(OBJCOPY) -O binary $^ $@

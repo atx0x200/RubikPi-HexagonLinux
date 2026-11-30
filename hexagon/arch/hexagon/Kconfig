@@ -242,6 +242,14 @@ config HEXAGON_SM7325
 	---help---
 	  Support for SM7325
 
+config HEXAGON_IQ8275
+	bool "IQ8275"
+	select HEXAGON_PHYS_OFFSET
+	select HEXAGON_H2_PIC
+	select HAVE_DMA_ATTRS
+	---help---
+	  Support for IQ8275
+
 config HEXAGON_COMET
 	bool "Comet Board"
 	select HEXAGON_OLDPLAT

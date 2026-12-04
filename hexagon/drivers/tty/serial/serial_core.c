@@ -1,5 +1,3 @@
-#pragma clang optimize off
-
 /*
  *  Driver core for serial ports
  *

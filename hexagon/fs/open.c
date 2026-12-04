@@ -1,4 +1,3 @@
-#pragma clang optimize off
 /*
  *  linux/fs/open.c
  *
